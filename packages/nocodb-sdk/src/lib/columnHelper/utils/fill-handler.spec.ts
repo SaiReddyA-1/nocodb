@@ -14,6 +14,22 @@ describe('fill-handler.utils', () => {
       });
       expect(result).toEqual(['33', '33']);
     });
+    it('will copy a single number as it is', () => {
+      const fill = (highlightedData: any[], numberOfRows: number) =>
+        populateFillHandleStringNumber({
+          highlightedData,
+          column: {} as any,
+          numberOfRows,
+        });
+      expect(fill(['2024'], 4)).toEqual(['2024', '2024', '2024']);
+      expect(fill(['00123'], 3)).toEqual(['00123', '00123']);
+      expect(fill(['+15551234567'], 3)).toEqual([
+        '+15551234567',
+        '+15551234567',
+      ]);
+      expect(fill(['2024', 'abc'], 6)).toEqual(['2024', 'abc', '2024', 'abc']);
+      expect(fill(['2024', ''], 6)).toEqual(['2024', null, '2024', null]);
+    });
     it('will populate number value', () => {
       const data = ['2', '4', '6', 8];
       const result = populateFillHandleStringNumber({

@@ -166,6 +166,9 @@ export function populateFillHandleStringNumber({
     ) {
       const rowStr = ncIsUndefined(groupOfIndex.row) ? '' : groupOfIndex.row;
       result.push(`${groupOfIndex.group.prefix}${rowStr}`);
+    } else if (groupOfIndex.group.data.length === 1) {
+      // one number is not a series: copy it as typed ("2024", "00123")
+      result.push(`${groupOfIndex.row}`);
     } else {
       // if the modifier has decimal, round to nearest decimal
       if (
