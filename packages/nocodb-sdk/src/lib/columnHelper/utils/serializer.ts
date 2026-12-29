@@ -80,6 +80,10 @@ export const serializeDecimalValue = (
     // before the strips below, which treat U+2212 as noise.
     value = value.replace(/\u2212/g, '-');
 
+    // A symbol ending in a period ("Rs. 500", "1.234,50 kr.", "B/. 500") is not
+    // a decimal point.
+    value = value.replace(/([\p{L}\p{M}/])\./gu, '$1');
+
     // Spreadsheets copy large and small numbers in scientific notation. The
     // strips below would drop the 'E' and turn "1E+03" into 103.
     if (/^\s*[-+]?(\d+\.?\d*|\.\d+)e[-+]?\d+\s*$/i.test(value)) {

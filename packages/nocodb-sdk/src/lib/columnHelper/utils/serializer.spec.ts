@@ -239,6 +239,26 @@ describe('serializeDecimalValue', () => {
     });
   });
 
+  describe('symbol that ends in a period', () => {
+    it.each([
+      ['Rs. 500', 500],
+      ['Rs.1,500.50', 1500.5],
+      ['-Rs. 500', -500],
+      ['B/. 500', 500],
+      ['$.50', 0.5],
+      ['.5', 0.5],
+    ])('reads %s as %d', (value, expected) => {
+      expect(
+        serializeDecimalValue(
+          value,
+          undefined,
+          makeParams(SeparatorType.CommaPeriod)
+        )
+      ).toBe(expected);
+      expect(serializeDecimalValue(value)).toBe(expected);
+    });
+  });
+
   describe('clipboard data shortcut', () => {
     it('uses dbCellValue from clipboard when available', () => {
       const params = {
@@ -303,10 +323,10 @@ describe('serializeIntValue', () => {
 });
 
 describe('serializeCurrencyValue', () => {
-  function currencyParams(currency_locale?: string) {
+  function currencyParams(currency_locale?: string, currency_code = 'USD') {
     return {
       col: {
-        meta: JSON.stringify({ currency_locale, currency_code: 'USD' }),
+        meta: JSON.stringify({ currency_locale, currency_code }),
       },
     } as any;
   }
@@ -370,6 +390,26 @@ describe('serializeCurrencyValue', () => {
 
     expect(rendered).toContain('\u2212');
     expect(serializeCurrencyValue(rendered, params)).toBe(-1234.56);
+  });
+
+  // these formats put a symbol that ends in a period behind the number
+  it.each([
+    ['da-DK', 'DKK', 'kr.'],
+    ['is-IS', 'ISK', 'kr.'],
+    ['bg-BG', 'BGN', 'лв.'],
+  ])('round-trips a value rendered in %s %s', (locale, code, symbol) => {
+    const params = currencyParams(locale, code);
+    const rendered = parseCurrencyValue(1234.5, params.col) as string;
+
+    expect(rendered).toContain(symbol);
+    expect(serializeCurrencyValue(rendered, params)).toBe(1234.5);
+  });
+
+  it('does not read the period of a leading symbol as a decimal point', () => {
+    const params = currencyParams('en-IN', 'INR');
+    expect(serializeCurrencyValue('Rs. 500', params)).toBe(500);
+    expect(serializeCurrencyValue('Rs. 1,500.50', params)).toBe(1500.5);
+    expect(serializeCurrencyValue('रु. 500', params)).toBe(500);
   });
 
   it('prefers a numeric clipboard dbCellValue over the string', () => {
